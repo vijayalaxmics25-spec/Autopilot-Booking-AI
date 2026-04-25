@@ -1,0 +1,103 @@
+/* ===== GLOBAL STYLES ===== */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.hidden {
+  display: none;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+/* ===== GLASS CARD ===== */
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(0,255,255,0.08);
+  margin: 10px;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(135deg, cyan, #22c55e);
+  color: black;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 220px;
+  background: #020617;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  color: cyan;
+}
+
+.menu-item {
+  margin: 15px 0;
+  cursor: pointer;
+}
+
+/* ===== DASHBOARD ===== */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+.glow {
+  box-shadow: 0 0 20px cyan;
+}
+
+/* ===== EMERGENCY BUTTON ===== */
+.emergency {
+  background: red;
+  color: white;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress {
+  height: 10px;
+  background: #1e293b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 30%;
+  background: cyan;
+}
+
+/* ===== INPUT ===== */
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+  background: #020617;
+  color: white;
+}

@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoPilot AI - Proactive Life Assistant Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-2: #020617;
+      --glass: rgba(15, 23, 42, 0.72);
+      --glass-strong: rgba(15, 23, 42, 0.9);
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 24px 80px rgba(2, 8, 23, 0.45);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+      --transition: 220ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(34, 211, 238, 0.18), transparent 22%),
+        radial-gradient(circle at 90% 12%, rgba(34, 197, 94, 0.14), transparent 18%),
+        radial-gradient(circle at 78% 80%, rgba(56, 189, 248, 0.12), transparent 20%),
+        linear-gradient(180deg, #020617 0%, #0f172a 50%, #020617 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    body::before {
+      top: -90px;
+      right: -70px;
+      background: rgba(34, 211, 238, 0.25);
+    }
+
+    body::after {
+      left: -80px;
+      bottom: -100px;
+      background: rgba(34, 197, 94, 0.18);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), opacity var(--transition);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.6);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.12);
+    }
+
+    .page {
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-content {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .flash {
+      animation: flash 0.5s ease-in-out;
+    }
+
+    @keyframes flash {
+      0%, 100% { background: var(--bg); }
+      50% { background: rgba(34, 211, 238, 0.3); }
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      min-width: 300px;
+      max-width: 400px;
+      animation: slideIn 0.3s ease-out;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast.success {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .toast.warning {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .toast.error {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .toast.info {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .toast-content {
+      flex: 1;
+    }
+
+    .toast-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .toast-message {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 0;
+      margin-left: 10px;
+    }
+
+    .toast-close:hover {
+      color: var(--text);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .emergency-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(239, 68, 68, 0.9);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: emergencyPulse 0.5s infinite alternate;
+    }
+
+    .emergency-content {
+      text-align: center;
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes emergencyPulse {
+      from { background: rgba(239, 68, 68, 0.9); }
+      to { background: rgba(239, 68, 68, 1); }
+    }
+
+    .reminder-item {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reminder-item strong {
+      color: var(--cyan);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 22px;
+    }
+
+    .auth-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: calc(100vh - 44px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(360px, 460px);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .glass,
+    .hero,
+    .card,
+    .sidebar,
+    .status-line,
+    .alert-bar {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero,
+    .glass {
+      border-radius: var(--radius-xl);
+      padding: 30px;
+    }
+
+    .hero {
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      bottom: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: #bae6fd;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.2);
+    }
+
+    .title-xl {
+      margin: 18px 0 12px;
+      font-size: clamp(2.3rem, 4vw, 4.4rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+
+    .muted {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .metric {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      text-align: left;
+      width: 100%;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 1.35rem;
+    }
+
+    .metric.feature-btn,
+    .pill.feature-pill {
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .metric.feature-btn:hover,
+    .pill.feature-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.3);
+      box-shadow: 0 16px 34px rgba(34, 211, 238, 0.14);
+    }
+
+    .metric.feature-btn:focus-visible,
+    .pill.feature-pill:focus-visible {
+      outline: 2px solid rgba(34, 211, 238, 0.72);
+      outline-offset: 3px;
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .form-grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 44px;
+      min-height: 40px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--text);
+    }
+
+    .btn-row,
+    .small-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .ghost-btn,
+    .danger-btn,
+    .tiny-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 16px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      color: #001722;
+      background: linear-gradient(135deg, var(--cyan), #67e8f9);
+      box-shadow: 0 10px 28px rgba(34, 211, 238, 0.24);
+    }
+
+    .secondary-btn {
+      color: #03150b;
+      background: linear-gradient(135deg, var(--green), #86efac);
+      box-shadow: 0 10px 28px rgba(34, 197, 94, 0.24);
+    }
+
+    .ghost-btn {
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .danger-btn {
+      color: #fff;
+      background: linear-gradient(135deg, #ef4444, #fb7185);
+      box-shadow: 0 14px 34px rgba(239, 68, 68, 0.28);
+    }
+
+    .tiny-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.84);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .tiny-btn.primary {
+      color: #001722;
+      background: linear-gradient(135deg, var(--cyan), #67e8f9);
+      border: none;
+    }
+
+    .tiny-btn.success {
+      color: #03150b;
+      background: linear-gradient(135deg, var(--green), #86efac);
+      border: none;
+    }
+
+    .helper {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      color: var(--muted);
+    }
+
+    .text-btn {
+      padding: 0;
+      background: transparent;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .status-line {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: #bae6fd;
+      background: rgba(34, 211, 238, 0.08);
+      border-color: rgba(34, 211, 238, 0.18);
+    }
+
+    .feature-info {
+      margin-top: 20px;
+      padding: 22px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.16);
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      backdrop-filter: blur(20px);
+      transition: transform 220ms ease, opacity 220ms ease;
+      opacity: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-info.animate {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .feature-info .preview-label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    .feature-info .feature-code {
+      margin: 0;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(8, 16, 34, 0.98);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #7dd3fc;
+      white-space: pre-wrap;
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.08);
+    }
+
+    .app-shell {
+      max-width: 1450px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 22px;
+      min-height: calc(100vh - 44px);
+    }
+
+    .sidebar {
+      border-radius: 30px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 22px;
+      align-self: start;
+    }
+
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(34, 197, 94, 0.22));
+      box-shadow: 0 10px 28px rgba(34, 211, 238, 0.2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .brand p,
+    .chip p,
+    .meta-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 0 16px;
+      border-radius: 18px;
+      text-align: left;
+      color: var(--text);
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid transparent;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      border-color: rgba(34, 211, 238, 0.24);
+      background: rgba(34, 211, 238, 0.08);
+      box-shadow: 0 14px 28px rgba(34, 211, 238, 0.08);
+    }
+
+    .chip {
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .workspace {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+    }
+
+    .top-pill,
+    .alert-bar {
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+
+    .top-pill {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: var(--shadow);
+    }
+
+    .top-pill strong {
+      display: block;
+      font-size: 1.04rem;
+    }
+
+    .live-time-panel {
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(2, 6, 23, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    }
+
+    .live-time-panel strong {
+      display: block;
+      margin-top: 6px;
+      font-size: clamp(1.6rem, 2vw, 2.3rem);
+      color: #a5f3fc;
+      letter-spacing: -0.03em;
+    }
+
+    .live-time-panel.compact strong {
+      font-size: 1.65rem;
+    }
+
+    .alert-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .alert-bar {
+      display: grid;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .alert-bar.emergency {
+      border-color: rgba(239, 68, 68, 0.24);
+      box-shadow: 0 18px 40px rgba(239, 68, 68, 0.16);
+    }
+
+    .alert-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 380px);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-auto-rows: min-content;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: -40px;
+      bottom: -50px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.15), transparent 70%);
+      pointer-events: none;
+    }
+
+    .card h2,
+    .card h3,
+    .card h4 {
+      margin: 0;
+    }
+
+    .section-copy {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .hero-card-title {
+      margin: 16px 0 10px;
+      font-size: clamp(2rem, 3vw, 2.9rem);
+      letter-spacing: -0.04em;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .timeline,
+    .event-list,
+    .notification-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item,
+    .event-item,
+    .notification-item {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .timeline-item,
+    .event-item {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 14px;
+    }
+
+    .timeline-time,
+    .event-date {
+      color: #a5f3fc;
+      font-weight: 700;
+    }
+
+    .notification-item strong,
+    .event-item strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      margin: 16px 0 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+      transition: width 0.25s ease;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.18);
+    }
+
+    .pill.warning {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.22);
+    }
+
+    .pill.ai {
+      color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.2);
+    }
+
+    .empty-state {
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      border: 1px dashed rgba(148, 163, 184, 0.24);
+      color: var(--muted);
+      background: rgba(2, 6, 23, 0.28);
+    }
+
+    .danger-zone {
+      box-shadow: 0 18px 40px rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.24);
+    }
+
+    .note-box {
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(2, 6, 23, 0.46);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .food-item-btn {
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 116px;
+      background: rgba(2, 6, 23, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      text-align: left;
+    }
+
+    .food-item-btn strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .food-item-btn span {
+      display: block;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.92rem;
+    }
+
+    .food-item-btn.selected,
+    .food-item-btn:hover {
+      border-color: rgba(34, 211, 238, 0.28);
+      background: rgba(34, 211, 238, 0.08);
+      box-shadow: 0 16px 32px rgba(34, 211, 238, 0.12);
+    }
+
+    @media (max-width: 1100px) {
+      .app-shell,
+      .dashboard-grid,
+      .split-grid,
+      .auth-layout,
+      .mini-grid,
+      .metric-grid,
+      .food-grid,
+      .form-grid.two,
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        padding: 16px;
+      }
+
+      .hero,
+      .glass,
+      .card,
+      .sidebar {
+        padding: 20px;
+      }
+
+      .timeline-item,
+      .event-item {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Login page -->
+    <section id="loginPage" class="page active">
+      <div class="auth-layout">
+        <div class="hero">
+          <div>
+            <span class="eyebrow">Premium proactive dashboard</span>
+            <h1 class="title-xl">AutoPilot AI</h1>
+            <p class="muted">
+              A dark, premium life assistant dashboard with proactive booking, smart reminders,
+              hydration nudges, event alerts, and a live routine engine.
+            </p>
+            <div class="metric-grid">
+              <button type="button" class="metric feature-btn" data-feature-action="show-reminders">Live reminders<strong>Every 60 sec</strong></button>
+              <button type="button" class="metric feature-btn" data-feature-action="show-booking">Fallback booking<strong>Cab + Food</strong></button>
+              <button type="button" class="metric feature-btn" data-feature-action="show-session">Session system<strong>localStorage</strong></button>
+            </div>
+            <div id="featureInfo" class="feature-info">
+              <span class="preview-label">Feature preview</span>
+              <pre class="feature-code">Click any feature above to preview its internal logic.</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass">
+          <h2 class="panel-title">Login</h2>
+          <p class="muted">Enter the saved credentials from localStorage to open your AI dashboard.</p>
+
+          <form id="loginForm" class="form-grid">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" type="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <div class="password-wrap">
+                <input id="loginPassword" type="password" placeholder="Enter password" required>
+                <button type="button" class="toggle-password" data-target="loginPassword">👁</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="primary-btn">Login</button>
+            </div>
+          </form>
+
+          <div class="helper">
+            <span>No account yet?</span>
+            <button id="openRegisterBtn" class="text-btn" type="button">Go to Register</button>
+          </div>
+
+          <div class="helper">
+            <button id="forgotPasswordBtn" class="text-btn" type="button">Forgot Password?</button>
+          </div>
+
+          <div id="loginStatus" class="status-line">Session status: waiting for login.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Register page -->
+    <section id="registerPage" class="page">
+      <div class="auth-layout">
+        <div class="hero">
+          <div>
+            <span class="eyebrow">Create your command center</span>
+            <h1 class="title-xl">Train your daily autopilot</h1>
+            <p class="muted">
+              Register once, then save your routine and events so the dashboard can greet you by name
+              and stay proactive all day.
+            </p>
+          </div>
+        </div>
+
+        <div class="glass">
+          <h2 class="panel-title">Register</h2>
+          <p class="muted">This stores a local account in `localStorage.user`.</p>
+
+          <form id="registerForm" class="form-grid">
+            <div class="field">
+              <label for="registerEmail">Email</label>
+              <input id="registerEmail" type="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="field">
+              <label for="registerPassword">Password</label>
+              <div class="password-wrap">
+                <input id="registerPassword" type="password" placeholder="Create password" required>
+                <button type="button" class="toggle-password" data-target="registerPassword">👁</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="registerConfirmPassword">Confirm Password</label>
+              <div class="password-wrap">
+                <input id="registerConfirmPassword" type="password" placeholder="Confirm password" required>
+                <button type="button" class="toggle-password" data-target="registerConfirmPassword">👁</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="primary-btn">Register</button>
+              <button id="openLoginBtn" type="button" class="ghost-btn">Back to Login</button>
+            </div>
+          </form>
+
+          <div id="registerStatus" class="status-line">Register a local account to continue.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protected app shell -->
+    <div id="appShell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">🚀</div>
+          <div>
+            <h1>AutoPilot AI</h1>
+            <p>Proactive Life Assistant</p>
+          </div>
+        </div>
+
+        <div class="nav-list">
+          <button class="nav-btn active" type="button" data-section="dashboardPage">Dashboard</button>
+          <button class="nav-btn" type="button" data-section="calendarPage">Calendar</button>
+          <button class="nav-btn" type="button" data-section="routinePage">Routine</button>
+          <button class="nav-btn" type="button" data-section="settingsPage">Settings</button>
+          <button id="logoutSidebarBtn" class="nav-btn" type="button">Logout</button>
+        </div>
+
+        <div class="chip">
+          <strong id="sidebarUserName">Guest</strong>
+          <p id="sidebarUserMeta">Save a routine to personalize the dashboard.</p>
+        </div>
+
+        <div class="chip">
+          <strong>Backend hook</strong>
+          <p id="backendStatusText">Offline mode active. Backend calls will safely fall back if unavailable.</p>
+        </div>
+
+        <div class="chip danger-zone">
+          <strong>Emergency Mode</strong>
+          <p>One tap, instant priority response simulation.</p>
+          <div class="btn-row" style="margin-top: 14px;">
+            <button id="emergencyBtn" type="button" class="danger-btn">Emergency Mode 🚨</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <div class="topbar">
+          <div class="top-pill">
+            <div class="meta-note">Current time now</div>
+            <strong id="clockText">--:--</strong>
+            <div class="meta-note" id="dateText">Loading local time...</div>
+          </div>
+        </div>
+
+        <div id="globalAlerts" class="alert-stack"></div>
+
+        <!-- Dashboard page -->
+        <section id="dashboardPage" class="page">
+          <div class="dashboard-grid">
+            <div class="main-grid">
+              <div class="card">
+                <span class="eyebrow">Live AI cockpit</span>
+                <h2 id="greetingText" class="hero-card-title">Hello</h2>
+                <p id="greetingSubtext" class="section-copy">Your assistant is syncing routine, events, and reminders.</p>
+                <div class="live-time-panel compact" style="margin-top: 18px;">
+                  <span class="meta-note">Current time now</span>
+                  <strong id="dashboardClockText">--:--:--</strong>
+                  <p id="dashboardDateText" class="meta-note">Loading local date...</p>
+                </div>
+              </div>
+
+              <div id="predictionCard" class="card">
+                <span class="pill ai" id="predictionBadge">AI Prediction</span>
+                <h3 id="predictionTitle" class="hero-card-title" style="font-size: 2rem;">Loading prediction...</h3>
+                <p id="predictionReason" class="section-copy">AutoPilot AI is checking your routine and events.</p>
+                <div class="btn-row" style="margin-top: 20px;">
+                  <button id="confirmPredictionBtn" type="button" class="primary-btn">Confirm Booking</button>
+                  <button id="dismissPredictionBtn" type="button" class="ghost-btn">Dismiss</button>
+                </div>
+              </div>
+
+              <div class="mini-grid">
+                <div class="card">
+                  <div class="small-row" style="justify-content: space-between;">
+                    <h3>Hydration Tracker</h3>
+                    <span id="hydrationBadge" class="pill">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="hydrationBar" class="progress-fill" style="width: 0%;"></div>
+                  </div>
+                  <p id="hydrationText" class="section-copy">0 / 8 glasses logged today.</p>
+                  <div class="btn-row" style="margin-top: 16px;">
+                    <button id="logWaterBtn" type="button" class="secondary-btn">Log Water 💧</button>
+                    <button id="resetWaterBtn" type="button" class="ghost-btn">Reset</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="small-row" style="justify-content: space-between;">
+                    <h3>Focus Score</h3>
+                    <span id="focusBadge" class="pill ai">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="focusBar" class="progress-fill" style="width: 0%;"></div>
+                  </div>
+                  <p id="focusText" class="section-copy">Routine and hydration data will shape your score.</p>
+                </div>
+
+                <div class="card">
+                  <div class="small-row" style="justify-content: space-between;">
+                    <h3>Upcoming Event</h3>
+                    <span id="nextEventBadge" class="pill warning">No event</span>
+                  </div>
+                  <p id="nextEventText" class="section-copy">Add an event to activate smart reminders.</p>
+                </div>
+
+              </div>
+
+              <div class="card">
+                <h3>Daily Routine Timeline</h3>
+                <p class="section-copy">Built from your saved routine and shown dynamically with your name.</p>
+                <div id="timelineList" class="timeline" style="margin-top: 16px;"></div>
+              </div>
+            </div>
+
+            <div class="main-grid">
+              <div class="card">
+                <h3>Interactive Notifications</h3>
+                <p class="section-copy">Every card below is fully clickable and uses event listeners only.</p>
+                <div id="notificationCards" class="notification-grid" style="margin-top: 16px;"></div>
+              </div>
+
+              <div class="card">
+                <h3>Today's Smart Summary</h3>
+                <div class="note-box" style="margin-top: 16px;">
+                  <strong id="summaryTitle">Assistant ready</strong>
+                  <p id="summaryText" class="section-copy">Save your routine and add an event to unlock richer predictions.</p>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Smart Reminders</h3>
+                <p class="section-copy">Set reminders for tasks and get notified with sound and speech.</p>
+                <div class="form-grid" style="margin-top: 16px;">
+                  <div class="field">
+                    <label for="reminderTask">Task</label>
+                    <input id="reminderTask" type="text" placeholder="e.g., Study, Lunch, Meeting">
+                  </div>
+                  <div class="field">
+                    <label for="reminderTime">Time</label>
+                    <input id="reminderTime" type="time">
+                  </div>
+                  <div class="btn-row">
+                    <button id="addReminderBtn" type="button" class="primary-btn">Add Reminder</button>
+                  </div>
+                </div>
+                <div id="reminderList" style="margin-top: 16px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Booking page -->
+        <section id="bookingPage" class="page">
+          <div class="page-grid">
+            <div class="card">
+              <span class="eyebrow">Cab + Food Studio</span>
+              <h2 class="hero-card-title" style="font-size: 2.2rem;">Choose a food item or start cab booking</h2>
+              <p class="section-copy">This page turns the `Cab + Food` action into a real selection flow with clickable food items and a live time display.</p>
+            </div>
+
+            <div class="split-grid">
+              <div class="card">
+                <div class="small-row" style="justify-content: space-between;">
+                  <h3>Live Time Now</h3>
+                  <span class="pill ai">Updated every second</span>
+                </div>
+                <div class="live-time-panel" style="margin-top: 16px;">
+                  <span class="meta-note">Current local time</span>
+                  <strong id="bookingClockText">--:--:--</strong>
+                  <p id="bookingDateText" class="meta-note">Loading local date...</p>
+                </div>
+                <div class="note-box" style="margin-top: 16px;">
+                  <strong id="selectedFoodName">No food item selected</strong>
+                  <p id="selectedFoodMeta" class="section-copy">Choose an item from the right, then click order.</p>
+                </div>
+                <div class="btn-row" style="margin-top: 16px;">
+                  <button id="orderSelectedFoodBtn" type="button" class="primary-btn">Order Selected Item</button>
+                  <button id="bookCabFromBookingBtn" type="button" class="ghost-btn">Book Cab</button>
+                  <button id="backToDashboardBtn" type="button" class="ghost-btn">Back to Dashboard</button>
+                </div>
+                <div id="bookingPageStatus" class="status-line">Select a food item to continue.</div>
+              </div>
+
+              <div class="card">
+                <div class="small-row" style="justify-content: space-between;">
+                  <h3>Food Items</h3>
+                  <span class="pill">Click any item</span>
+                </div>
+                <div id="foodMenuGrid" class="food-grid" style="margin-top: 16px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calendar page -->
+        <section id="calendarPage" class="page">
+          <div class="page-grid">
+            <div class="card">
+              <span class="eyebrow">Event Calendar</span>
+              <h2 class="hero-card-title" style="font-size: 2.2rem;">Plan upcoming moments</h2>
+              <p class="section-copy">Add events to trigger reminders 10 minutes before and again at the exact time.</p>
+            </div>
+
+            <div class="split-grid">
+              <div class="card">
+                <h3>Add Event</h3>
+                <form id="eventForm" class="form-grid" style="margin-top: 18px;">
+                  <div class="field">
+                    <label for="eventName">Event Name</label>
+                    <input id="eventName" type="text" placeholder="Meeting, class, lunch, exam..." required>
+                  </div>
+
+                  <div class="form-grid two">
+                    <div class="field">
+                      <label for="eventDate">Date</label>
+                      <input id="eventDate" type="date" required>
+                    </div>
+                    <div class="field">
+                      <label for="eventTime">Time</label>
+                      <input id="eventTime" type="time" required>
+                    </div>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="submit" class="primary-btn">Add Event</button>
+                    <button id="calendarOpenDashboardBtn" type="button" class="ghost-btn">Open Dashboard</button>
+                  </div>
+                </form>
+
+                <div id="calendarStatus" class="status-line">Saved events will appear on the right.</div>
+              </div>
+
+              <div class="card">
+                <div class="small-row" style="justify-content: space-between;">
+                  <h3>Upcoming Events</h3>
+                  <span id="eventCountBadge" class="pill">0 saved</span>
+                </div>
+                <div id="eventList" class="event-list" style="margin-top: 16px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Routine page -->
+        <section id="routinePage" class="page">
+          <div class="page-grid">
+            <div class="card">
+              <span class="eyebrow">Routine Setup</span>
+              <h2 class="hero-card-title" style="font-size: 2.2rem;">Teach AutoPilot AI your day</h2>
+              <p class="section-copy">Your saved name is used everywhere dynamically, including the greeting, notifications, and prediction logic.</p>
+            </div>
+
+            <div class="card">
+              <form id="routineForm" class="form-grid">
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="routineName">Name</label>
+                    <input id="routineName" type="text" placeholder="Enter your name" required>
+                  </div>
+                  <div class="field">
+                    <label for="routineRole">Role</label>
+                    <select id="routineRole" required>
+                      <option value="Student">Student</option>
+                      <option value="Professional">Professional</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="wakeTime">Wake Time</label>
+                    <input id="wakeTime" type="time" required>
+                  </div>
+                  <div class="field">
+                    <label for="breakfastTime">Breakfast Time</label>
+                    <input id="breakfastTime" type="time" required>
+                  </div>
+                </div>
+
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="workTime">Work/Study Time</label>
+                    <input id="workTime" type="time" required>
+                  </div>
+                  <div class="field">
+                    <label for="meetingTime">Meeting/Test Time</label>
+                    <input id="meetingTime" type="time" required>
+                  </div>
+                </div>
+
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="activityTime">Activity Time</label>
+                    <input id="activityTime" type="time" required>
+                  </div>
+                  <div class="field">
+                    <label for="sleepTime">Sleep Time</label>
+                    <input id="sleepTime" type="time" required>
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit" class="primary-btn">Save Routine</button>
+                  <button id="routineOpenCalendarBtn" type="button" class="ghost-btn">Go to Calendar</button>
+                </div>
+              </form>
+
+              <div id="routineStatus" class="status-line">Routine data is stored in `localStorage.routine`.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings page -->
+        <section id="settingsPage" class="page">
+          <div class="page-grid">
+            <div class="card">
+              <span class="eyebrow">Settings</span>
+              <h2 class="hero-card-title" style="font-size: 2.2rem;">Control Center</h2>
+              <p class="section-copy">This page is fully clickable and acts as a working placeholder settings panel.</p>
+            </div>
+
+            <div class="mini-grid">
+              <div class="card">
+                <h3>Session</h3>
+                <p class="section-copy">`isLoggedIn` decides whether the app opens into Login or Dashboard.</p>
+                <div class="btn-row" style="margin-top: 16px;">
+                  <button id="settingsDashboardBtn" type="button" class="ghost-btn">Open Dashboard</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Notifications</h3>
+                <p class="section-copy">Regenerate reminders and bring back the default interactive cards.</p>
+                <div class="btn-row" style="margin-top: 16px;">
+                  <button id="regenerateAlertsBtn" type="button" class="primary-btn">Regenerate</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Events</h3>
+                <p class="section-copy">Clear calendar data if you want to start from a fresh state.</p>
+                <div class="btn-row" style="margin-top: 16px;">
+                  <button id="clearEventsBtn" type="button" class="ghost-btn">Clear Events</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Backend Notes</h3>
+              <p class="section-copy">
+                <!-- A backend hook is included through `BASE_URL` and `postToBackend()`. If no backend is live,
+                the app gracefully falls back to fallback logic so every button still works when opening the file directly. -->
+              </p>
+              <div id="settingsStatus" class="status-line">Settings page ready.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Emergency page -->
+        <section id="emergencyPage" class="page">
+          <div class="page-grid">
+            <div class="card">
+              <span class="eyebrow">Emergency Mode</span>
+              <h2 class="hero-card-title" style="font-size: 2.2rem;">🚨 Emergency Cab Activated</h2>
+              <p class="section-copy">Priority emergency response initiated. Cab location tracking active.</p>
+            </div>
+
+            <div class="card">
+              <h3>Cab Location</h3>
+              <div class="note-box" style="margin-top: 16px;">
+                <strong>Cab Location</strong>
+                <p class="section-copy">Cab is currently at: 12.9716° N, 77.5946° E (Bangalore, India)</p>
+                <p class="section-copy">ETA: 5 minutes. Driver: John Doe (Phone: +91-9876543210)</p>
+              </div>
+              <div class="btn-row" style="margin-top: 16px;">
+                <button id="emergencyBackBtn" type="button" class="ghost-btn">Back to Dashboard</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Reminder Alert Modal -->
+    <div id="reminderModal" class="modal hidden">
+      <div class="modal-content">
+        <h2>🔔 Reminder Alert</h2>
+        <p id="reminderMessage">Time for your task!</p>
+        <button id="dismissReminderBtn" class="primary-btn">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Emergency Overlay -->
+    <div id="emergencyOverlay" class="emergency-overlay hidden">
+      <div class="emergency-content">
+        <h1>🚨 EMERGENCY MODE ACTIVATED</h1>
+        <p>Priority response initiated</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // Optional backend base URL. The app still works without a live backend.
+    const BASE_URL = "http://127.0.0.1:5500/";
+
+    // Required localStorage keys.
+    const STORAGE_KEYS = {
+      user: "user",
+      routine: "routine",
+      events: "events",
+      isLoggedIn: "isLoggedIn",
+      hydration: "autopilotHydration",
+      reminderHistory: "autopilotReminderHistory",
+      reminders: "autopilotReminders"
+    };
+
+    const state = {
+      user: readStorage(STORAGE_KEYS.user, null),
+      routine: readStorage(STORAGE_KEYS.routine, null),
+      events: readStorage(STORAGE_KEYS.events, []),
+      isLoggedIn: localStorage.getItem(STORAGE_KEYS.isLoggedIn) === "true",
+      hydration: readStorage(STORAGE_KEYS.hydration, getDefaultHydration()),
+      reminderHistory: readStorage(STORAGE_KEYS.reminderHistory, {}),
+      reminders: readStorage(STORAGE_KEYS.reminders, []),
+      systemAlerts: [],
+      predictionDismissed: false,
+      activePredictionAction: null,
+      selectedFoodItem: null,
+      notificationCards: {
+        cab: true,
+        food: true,
+        water: true
+      }
+    };
+
+    const elements = {
+      appShell: document.getElementById("appShell"),
+      pages: document.querySelectorAll(".page"),
+      navButtons: document.querySelectorAll(".nav-btn[data-section]"),
+      loginForm: document.getElementById("loginForm"),
+      registerForm: document.getElementById("registerForm"),
+      routineForm: document.getElementById("routineForm"),
+      eventForm: document.getElementById("eventForm"),
+      loginStatus: document.getElementById("loginStatus"),
+      registerStatus: document.getElementById("registerStatus"),
+      routineStatus: document.getElementById("routineStatus"),
+      calendarStatus: document.getElementById("calendarStatus"),
+      settingsStatus: document.getElementById("settingsStatus"),
+      bookingPageStatus: document.getElementById("bookingPageStatus"),
+      clockText: document.getElementById("clockText"),
+      dateText: document.getElementById("dateText"),
+      dashboardClockText: document.getElementById("dashboardClockText"),
+      dashboardDateText: document.getElementById("dashboardDateText"),
+      bookingClockText: document.getElementById("bookingClockText"),
+      bookingDateText: document.getElementById("bookingDateText"),
+      featureInfo: document.getElementById("featureInfo"),
+      globalAlerts: document.getElementById("globalAlerts"),
+      greetingText: document.getElementById("greetingText"),
+      greetingSubtext: document.getElementById("greetingSubtext"),
+      predictionCard: document.getElementById("predictionCard"),
+      predictionBadge: document.getElementById("predictionBadge"),
+      predictionTitle: document.getElementById("predictionTitle"),
+      predictionReason: document.getElementById("predictionReason"),
+      confirmPredictionBtn: document.getElementById("confirmPredictionBtn"),
+      dismissPredictionBtn: document.getElementById("dismissPredictionBtn"),
+      hydrationBar: document.getElementById("hydrationBar"),
+      hydrationBadge: document.getElementById("hydrationBadge"),
+      hydrationText: document.getElementById("hydrationText"),
+      focusBar: document.getElementById("focusBar"),
+      focusBadge: document.getElementById("focusBadge"),
+      focusText: document.getElementById("focusText"),
+      nextEventBadge: document.getElementById("nextEventBadge"),
+      nextEventText: document.getElementById("nextEventText"),
+      timelineList: document.getElementById("timelineList"),
+      notificationCards: document.getElementById("notificationCards"),
+      summaryTitle: document.getElementById("summaryTitle"),
+      summaryText: document.getElementById("summaryText"),
+      sidebarUserName: document.getElementById("sidebarUserName"),
+      sidebarUserMeta: document.getElementById("sidebarUserMeta"),
+      backendStatusText: document.getElementById("backendStatusText"),
+      eventList: document.getElementById("eventList"),
+      eventCountBadge: document.getElementById("eventCountBadge"),
+      foodMenuGrid: document.getElementById("foodMenuGrid"),
+      selectedFoodName: document.getElementById("selectedFoodName"),
+      selectedFoodMeta: document.getElementById("selectedFoodMeta"),
+      reminderTask: document.getElementById("reminderTask"),
+      reminderTime: document.getElementById("reminderTime"),
+      addReminderBtn: document.getElementById("addReminderBtn"),
+      reminderList: document.getElementById("reminderList"),
+      reminderModal: document.getElementById("reminderModal"),
+      reminderMessage: document.getElementById("reminderMessage"),
+      dismissReminderBtn: document.getElementById("dismissReminderBtn")
+    };
+
+    document.addEventListener("DOMContentLoaded", initApp);
+
+    function initApp() {
+      bindEvents();
+      hydrateRoutineForm();
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(generateNotifications, 60000);
+
+      if (!state.user && state.isLoggedIn) {
+        localStorage.setItem(STORAGE_KEYS.isLoggedIn, "false");
+        state.isLoggedIn = false;
+      }
+
+      if (state.isLoggedIn) {
+        showSection("dashboardPage");
+      } else {
+        showSection("loginPage");
+      }
+
+      renderAll();
+      generateNotifications();
+      renderReminders();
+      startReminderCheck();
+    }
+
+    function bindEvents() {
+      elements.loginForm.addEventListener("submit", login);
+      elements.registerForm.addEventListener("submit", register);
+      elements.routineForm.addEventListener("submit", saveRoutine);
+      elements.eventForm.addEventListener("submit", addEvent);
+
+      document.getElementById("openRegisterBtn").addEventListener("click", function () {
+        showSection("registerPage");
+      });
+
+      document.getElementById("openLoginBtn").addEventListener("click", function () {
+        showSection("loginPage");
+      });
+
+      document.getElementById("logoutSidebarBtn").addEventListener("click", logout);
+      document.getElementById("calendarOpenDashboardBtn").addEventListener("click", function () {
+        showSection("dashboardPage");
+      });
+      document.getElementById("routineOpenCalendarBtn").addEventListener("click", function () {
+        showSection("calendarPage");
+      });
+      document.getElementById("settingsDashboardBtn").addEventListener("click", function () {
+        showSection("dashboardPage");
+      });
+      document.getElementById("backToDashboardBtn").addEventListener("click", function () {
+        showSection("dashboardPage");
+      });
+      document.getElementById("bookCabFromBookingBtn").addEventListener("click", function () {
+        autoBook("cab");
+      });
+      document.getElementById("orderSelectedFoodBtn").addEventListener("click", function () {
+        if (!state.selectedFoodItem) {
+          setStatus(elements.bookingPageStatus, "Choose a food item first.");
+          return;
+        }
+        autoBook("food", { item: state.selectedFoodItem });
+      });
+      document.getElementById("regenerateAlertsBtn").addEventListener("click", function () {
+        resetNotificationCards();
+        generateNotifications();
+        setStatus(elements.settingsStatus, "Notifications regenerated and default cards restored.");
+      });
+      document.getElementById("clearEventsBtn").addEventListener("click", function () {
+        state.events = [];
+        writeStorage(STORAGE_KEYS.events, state.events);
+        renderEvents();
+        renderDashboard();
+        setStatus(elements.settingsStatus, "All events cleared.");
+      });
+
+      document.getElementById("emergencyBtn").addEventListener("click", handleEmergency);
+      document.getElementById("confirmPredictionBtn").addEventListener("click", handlePredictionConfirm);
+      document.getElementById("dismissPredictionBtn").addEventListener("click", function () {
+        state.predictionDismissed = true;
+        renderPrediction();
+      });
+      document.getElementById("logWaterBtn").addEventListener("click", function () {
+        logWater();
+      });
+      document.getElementById("resetWaterBtn").addEventListener("click", function () {
+        state.hydration = getDefaultHydration();
+        writeStorage(STORAGE_KEYS.hydration, state.hydration);
+        renderHydration();
+      });
+
+      document.getElementById("emergencyBackBtn").addEventListener("click", function () {
+        showSection("dashboardPage");
+      });
+
+      elements.navButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          showSection(button.dataset.section);
+        });
+      });
+
+      document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const target = document.getElementById(button.dataset.target);
+          const show = target.type === "password";
+          target.type = show ? "text" : "password";
+          button.textContent = show ? "🙈" : "👁";
+        });
+      });
+
+      document.querySelectorAll("[data-feature-action]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          handleFeatureAction(button.dataset.featureAction);
+        });
+      });
+
+      elements.notificationCards.addEventListener("click", handleNotificationCardActions);
+      elements.globalAlerts.addEventListener("click", handleGlobalAlertActions);
+      elements.eventList.addEventListener("click", handleEventListActions);
+      elements.foodMenuGrid.addEventListener("click", handleFoodMenuActions);
+
+      elements.addReminderBtn.addEventListener("click", addReminder);
+      elements.dismissReminderBtn.addEventListener("click", dismissReminder);
+    }
+
+    // Required navigation function using show/hide section logic.
+    function updateFeaturePreview(title, codeLines) {
+      const preview = elements.featureInfo;
+      preview.classList.add("animate");
+
+      setTimeout(function () {
+        preview.innerHTML = `
+          <span class="preview-label">${title}</span>
+          <pre class="feature-code">${codeLines.join("\n")}</pre>
+        `;
+        preview.classList.remove("animate");
+      }, 220);
+    }
+
+    function showSection(sectionId) {
+      const authSections = ["loginPage", "registerPage"];
+      const protectedSections = ["dashboardPage", "bookingPage", "calendarPage", "routinePage", "settingsPage", "emergencyPage"];
+
+      if (protectedSections.includes(sectionId) && !state.isLoggedIn) {
+        sectionId = "loginPage";
+      }
+
+      elements.pages.forEach(function (page) {
+        page.classList.remove("active");
+      });
+
+      if (authSections.includes(sectionId)) {
+        elements.appShell.classList.add("hidden");
+      } else {
+        elements.appShell.classList.remove("hidden");
+      }
+
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.classList.add("active");
+      }
+
+      elements.navButtons.forEach(function (button) {
+        button.classList.toggle("active", button.dataset.section === sectionId);
+      });
+
+      renderAll();
+    }
+
+    function handleFeatureAction(action) {
+      const statusElement = state.isLoggedIn ? elements.settingsStatus : elements.loginStatus;
+
+      if (action === "show-reminders") {
+        updateFeaturePreview("Every 60 sec", [
+          "Real-time engine monitors your schedule continuously",
+          "Delivers proactive alerts without user interaction;"
+        ]);
+        setStatus(statusElement, "Previewing reminder logic. This stays on the current panel.");
+        return;
+      }
+
+      if (action === "show-booking") {
+        updateFeaturePreview("Cab + Food", [
+          "Automatically switches between providers if one fails",
+          "Guarantees action completion with minimal delay;"
+        ]);
+        setStatus(statusElement, "Previewing fallback cab + food logic without navigation.");
+        return;
+      }
+
+      if (action === "show-session") {
+        updateFeaturePreview("localStorage", [
+          "Saves user data locally for instant performance;",
+          "Session state determines initial page and dashboard access."
+        ]);
+        setStatus(statusElement, "Previewing session storage logic in-place.");
+        return;
+      }
+    }
+
+    // Required login function.
+    function login(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const storedUser = readStorage(STORAGE_KEYS.user, null);
+
+      if (!storedUser) {
+        alert("No registered user found. Please register first.");
+        return;
+      }
+
+      if (storedUser.email === email && storedUser.password === password) {
+        state.user = storedUser;
+        state.routine = readStorage(STORAGE_KEYS.routine, null);
+        state.events = readStorage(STORAGE_KEYS.events, []);
+        state.isLoggedIn = true;
+        localStorage.setItem(STORAGE_KEYS.isLoggedIn, "true");
+        setStatus(elements.loginStatus, "Login successful. Opening dashboard...");
+        renderAll();
+        showSection("dashboardPage");
+      } else {
+        alert("Invalid email or password.");
+      }
+    }
+
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    // Required register function.
+    function register(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+      const password = document.getElementById("registerPassword").value;
+      const confirmPassword = document.getElementById("registerConfirmPassword").value;
+
+      if (!isValidEmail(email)) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match.");
+        return;
+      }
+
+      const existingUser = readStorage(STORAGE_KEYS.user, null);
+      if (existingUser && existingUser.email === email) {
+        alert("An account with this email already exists. Please login instead.");
+        showSection("loginPage");
+        document.getElementById("loginEmail").value = email;
+        return;
+      }
+
+      const user = {
+        email: email,
+        password: password
+      };
+
+      state.user = user;
+      writeStorage(STORAGE_KEYS.user, user);
+      localStorage.setItem(STORAGE_KEYS.isLoggedIn, "false");
+      state.isLoggedIn = false;
+
+      postToBackend("/register", user);
+
+      elements.registerForm.reset();
+      setStatus(elements.registerStatus, "User saved locally. Redirecting to Login...");
+      alert("Registration successful. Please login.");
+      showSection("loginPage");
+      document.getElementById("loginEmail").value = email;
+    }
+
+    // Required logout function.
+    function logout() {
+      state.isLoggedIn = false;
+      state.systemAlerts = [];
+      state.predictionDismissed = false;
+      resetNotificationCards();
+      localStorage.setItem(STORAGE_KEYS.isLoggedIn, "false");
+
+      // Optional sensitive UI cleanup while keeping stored account.
+      document.getElementById("loginPassword").value = "";
+      elements.globalAlerts.innerHTML = "";
+      elements.appShell.classList.add("hidden");
+      setStatus(elements.loginStatus, "Logged out. Session cleared and dashboard hidden.");
+
+      showSection("loginPage");
+      renderAll();
+    }
+
+    // Required routine save function.
+    function saveRoutine(event) {
+      event.preventDefault();
+
+      const routine = {
+        name: document.getElementById("routineName").value.trim(),
+        role: document.getElementById("routineRole").value,
+        wakeTime: document.getElementById("wakeTime").value,
+        breakfastTime: document.getElementById("breakfastTime").value,
+        workTime: document.getElementById("workTime").value,
+        meetingTime: document.getElementById("meetingTime").value,
+        activityTime: document.getElementById("activityTime").value,
+        sleepTime: document.getElementById("sleepTime").value
+      };
+
+      state.routine = routine;
+      writeStorage(STORAGE_KEYS.routine, routine);
+      postToBackend("/routine", routine);
+
+      setStatus(elements.routineStatus, "Routine saved and timeline updated.");
+      state.predictionDismissed = false;
+      renderAll();
+      showToast('Routine updated and reflected in timeline.', 'success');
+      showSection("dashboardPage");
+    }
+
+    // Required event add function.
+    function addEvent(event) {
+      event.preventDefault();
+
+      const eventName = document.getElementById("eventName").value.trim();
+      const eventDate = document.getElementById("eventDate").value;
+      const eventTime = document.getElementById("eventTime").value;
+
+      const newEvent = {
+        id: Date.now().toString(),
+        name: eventName,
+        date: eventDate,
+        time: eventTime
+      };
+
+      state.events.push(newEvent);
+      state.events.sort(function (a, b) {
+        return buildDate(a.date, a.time) - buildDate(b.date, b.time);
+      });
+
+      writeStorage(STORAGE_KEYS.events, state.events);
+      postToBackend("/events", newEvent);
+
+      elements.eventForm.reset();
+      setStatus(elements.calendarStatus, "Event added successfully.");
+      renderEvents();
+      renderDashboard();
+      generateNotifications();
+    }
+
+    // Required booking function with provider fallback loop.
+    async function autoBook(type) {
+      const providers = type === "cab" ? ["Uber", "Ola", "Rapido"] : ["Zomato", "Swiggy"];
+      const label = type === "cab" ? "cab" : "food";
+
+      for (let index = 0; index < providers.length; index += 1) {
+        const provider = providers[index];
+        const backendResult = await postToBackend("/book", {
+          type: type,
+          provider: provider,
+          user: getDisplayName(),
+          timestamp: new Date().toISOString()
+        });
+
+        await wait(1000);
+
+        const fallbackSuccess = index === providers.length - 1 || Math.random() > 0.42;
+        const success = backendResult.success || fallbackSuccess;
+
+        if (success) {
+          console.log("Booked " + label + " via " + provider + ".");
+          pushAlert({
+            id: "booking-" + Date.now(),
+            title: "✅ Booking confirmed",
+            text: "AutoPilot AI completed your " + label + " request via " + provider + ".",
+            type: "success",
+            actions: []
+          });
+          return provider;
+        }
+      }
+
+      console.log("All providers failed. Please retry.");
+      pushAlert({
+        id: "booking-failed-" + Date.now(),
+        title: "Booking failed",
+        text: "No provider accepted the request. Please try again.",
+        type: "warning",
+        actions: []
+      });
+      return null;
+    }
+
+    // Required notification generator.
+    function generateNotifications() {
+      if (!state.isLoggedIn) {
+        state.systemAlerts = [];
+        renderGlobalAlerts();
+        return;
+      }
+
+      normalizeHydrationDay();
+      const now = new Date();
+      const today = getTodayKey();
+
+      if (minutesSince(state.hydration.lastDrinkAt) >= 120) {
+        state.notificationCards.water = true;
+
+        const waterReminderKey = "water-reminder-" + today + "-" + Math.floor(minutesSince(state.hydration.lastDrinkAt) / 120);
+        if (!state.reminderHistory[waterReminderKey]) {
+          pushAlert({
+            id: waterReminderKey,
+            title: "💧 Drink water reminder",
+            text: getDisplayName() + ", you have not logged water in about 2 hours.",
+            type: "warning",
+            actions: [
+              { label: "Done", action: "water-done", style: "success" },
+              { label: "Dismiss", action: "dismiss-repeat", style: "default" }
+            ]
+          });
+          markReminder(waterReminderKey);
+        }
+      }
+
+      getUpcomingEvents().forEach(function (item) {
+        const diffMinutes = Math.round((buildDate(item.date, item.time) - now) / 60000);
+        const beforeKey = "before-" + item.id + "-" + today;
+        const exactKey = "exact-" + item.id + "-" + today;
+
+        if (diffMinutes >= 0 && diffMinutes <= 10 && !state.reminderHistory[beforeKey]) {
+          pushAlert({
+            id: beforeKey,
+            title: "⏰ " + item.name + " in " + diffMinutes + " minutes",
+            text: "Upcoming event at " + formatTime(item.time) + ". Need a cab?",
+            type: "info",
+            actions: [
+              { label: "Book Cab", action: "book-cab", style: "primary" },
+              { label: "Dismiss", action: "dismiss-repeat", style: "default" }
+            ]
+          });
+          markReminder(beforeKey);
+        }
+
+        if (Math.abs(diffMinutes) <= 1 && !state.reminderHistory[exactKey]) {
+          pushAlert({
+            id: exactKey,
+            title: "📍 " + item.name + " is starting now",
+            text: "This is your exact-time reminder for " + item.name + ".",
+            type: "info",
+            actions: [
+              { label: "Open Calendar", action: "open-calendar", style: "primary" },
+              { label: "Dismiss", action: "dismiss-repeat", style: "default" }
+            ]
+          });
+          markReminder(exactKey);
+        }
+      });
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderDashboard();
+      renderEvents();
+      renderTimeline();
+      renderHydration();
+      renderGlobalAlerts();
+      updateClock();
+    }
+
+    function renderSidebar() {
+      elements.sidebarUserName.textContent = getDisplayName();
+      elements.sidebarUserMeta.textContent = state.routine
+        ? state.routine.role + " • Routine active"
+        : "Routine not saved yet";
+    }
+
+    function renderDashboard() {
+      elements.greetingText.textContent = "Hello, " + getDisplayName();
+      elements.greetingSubtext.textContent = state.routine
+        ? "Your " + state.routine.role.toLowerCase() + " routine is active and the dashboard is running live checks."
+        : "Save your routine to unlock full proactive predictions.";
+
+      renderPrediction();
+      renderNotificationCards();
+      renderHydration();
+      renderFocus();
+      renderNextEvent();
+      renderSummary();
+    }
+
+    function renderPrediction() {
+      if (state.predictionDismissed) {
+        elements.predictionCard.classList.add("hidden");
+        return;
+      }
+
+      elements.predictionCard.classList.remove("hidden");
+      const prediction = buildPrediction();
+      state.activePredictionAction = prediction.action;
+      elements.predictionBadge.textContent = prediction.badge;
+      elements.predictionTitle.textContent = prediction.title;
+      elements.predictionReason.textContent = prediction.reason;
+      elements.confirmPredictionBtn.textContent = prediction.buttonText;
+    }
+
+    function buildPrediction() {
+      const nextEvent = getUpcomingEvents()[0];
+      const nowMinutes = getCurrentMinutes();
+
+      if (nextEvent) {
+        const minutesAway = Math.round((buildDate(nextEvent.date, nextEvent.time) - new Date()) / 60000);
+        if (minutesAway >= 0 && minutesAway <= 15) {
+          return {
+            badge: "Travel assist live",
+            title: "🚗 " + nextEvent.name + " starts in " + minutesAway + " minutes",
+            reason: "A nearby event is approaching. AutoPilot AI recommends a cab booking before traffic builds.",
+            buttonText: "Confirm Booking",
+            action: "cab"
+          };
+        }
+      }
+
+      if (minutesSince(state.hydration.lastDrinkAt) >= 120) {
+        return {
+          badge: "Health nudge",
+          title: "💧 You have not had water in 2 hours",
+          reason: "Hydration logic is active and your focus score will improve after you log water.",
+          buttonText: "Mark as Done",
+          action: "water"
+        };
+      }
+
+      if (state.routine) {
+        const workMinutes = toMinutes(state.routine.workTime);
+        if (Math.abs(nowMinutes - workMinutes) <= 20) {
+          return {
+            badge: "Focus window",
+            title: state.routine.role === "Student" ? "📚 Study session starting soon" : "💼 Work session starting soon",
+            reason: "Routine timing suggests your next deep-focus block is about to start.",
+            buttonText: "Open Calendar",
+            action: "calendar"
+          };
+        }
+      }
+
+      const mealTime = nowMinutes;
+      let mealLabel = "Meal";
+      let mealName = "food";
+
+      if (mealTime >= 330 && mealTime < 660) {
+        mealLabel = "Breakfast";
+        mealName = "breakfast";
+      } else if (mealTime >= 660 && mealTime < 900) {
+        mealLabel = "Lunch";
+        mealName = "lunch";
+      } else if (mealTime >= 1020 && mealTime < 1260) {
+        mealLabel = "Dinner";
+        mealName = "dinner";
+      } else if (mealTime >= 900 && mealTime < 1020) {
+        mealLabel = "Snack";
+        mealName = "snack";
+      } else if (mealTime >= 1260 || mealTime < 330) {
+        mealLabel = "Late-night";
+        mealName = "rest";
+      }
+
+      if (mealName === "rest") {
+        return {
+          badge: "Night mode",
+          title: "🌙 Late-night wind-down.",
+          reason: "It’s best to avoid ordering food so your body can rest properly.",
+          buttonText: "Acknowledge",
+          action: "none"
+        };
+      }
+
+      return {
+        badge: "Meal support",
+        title: "🍽️ " + mealLabel + " time approaching. Want me to order?",
+        reason: "Time-based reasoning suggests a " + mealName + " reminder is the most useful action.",
+        buttonText: "Order now",
+        action: "food"
+      };
+    }
+
+    async function handlePredictionConfirm() {
+      if (state.activePredictionAction === "cab") {
+        await autoBook("cab");
+        return;
+      }
+
+      if (state.activePredictionAction === "food") {
+        await autoBook("food");
+        return;
+      }
+
+      if (state.activePredictionAction === "water") {
+        logWater();
+        return;
+      }
+
+      if (state.activePredictionAction === "calendar") {
+        showSection("calendarPage");
+      }
+    }
+
+    function renderNotificationCards() {
+      const cards = [];
+
+      if (state.notificationCards.cab) {
+        cards.push({
+          key: "cab",
+          title: "� Need a cab?",
+          text: "Book directly or use fallback: Uber → Ola → Rapido.",
+          actions: [
+            { label: "Uber", action: "book-uber", style: "primary" },
+            { label: "Ola", action: "book-ola", style: "primary" },
+            { label: "Rapido", action: "book-rapido", style: "primary" },
+            { label: "Dismiss", action: "dismiss-cab", style: "default" }
+          ]
+        });
+      }
+
+      if (state.notificationCards.food) {
+        cards.push({
+          key: "food",
+          title: "🍔 Did you eat?",
+          text: "Order directly from Swiggy or Zomato for your next meal.",
+          actions: [
+            { label: "Swiggy", action: "order-swiggy", style: "primary" },
+            { label: "Zomato", action: "order-zomato", style: "primary" },
+            { label: "Dismiss", action: "food-yes", style: "default" }
+          ]
+        });
+      }
+
+      if (state.notificationCards.water) {
+        cards.push({
+          key: "water",
+          title: "💧 Drink water",
+          text: "Done updates the hydration bar. Remind Again returns in 5 seconds.",
+          actions: [
+            { label: "Done", action: "water-done", style: "success" },
+            { label: "Remind Again", action: "water-remind", style: "default" }
+          ]
+        });
+      }
+
+      if (!cards.length) {
+        elements.notificationCards.innerHTML = '<div class="empty-state">All dashboard notification cards are cleared for now.</div>';
+        return;
+      }
+
+      elements.notificationCards.innerHTML = cards.map(function (card) {
+        return (
+          '<div class="notification-item" data-card="' + card.key + '">' +
+            '<strong>' + escapeHtml(card.title) + '</strong>' +
+            '<p class="section-copy">' + escapeHtml(card.text) + '</p>' +
+            '<div class="btn-row" style="margin-top: 14px;">' +
+              card.actions.map(function (action) {
+                return '<button type="button" class="tiny-btn ' + mapStyle(action.style) + '" data-card-action="' + action.action + '">' + escapeHtml(action.label) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function handleNotificationCardActions(event) {
+      const button = event.target.closest("[data-card-action]");
+      if (!button) return;
+
+      const action = button.dataset.cardAction;
+
+      // Cab booking options
+      if (action === "book-uber") {
+        bookCab();
+        return;
+      }
+
+      if (action === "book-ola") {
+        bookOla();
+        return;
+      }
+
+      if (action === "book-cab") {
+        autoBook("cab");
+        return;
+      }
+
+      if (action === "book-rapido") {
+        bookRapido();
+        return;
+      }
+
+      if (action === "dismiss-cab") {
+        state.notificationCards.cab = false;
+        renderNotificationCards();
+        return;
+      }
+
+      // Food booking options
+      if (action === "order-swiggy") {
+        orderFood();
+        return;
+      }
+
+      if (action === "order-zomato") {
+        orderZomato();
+        return;
+      }
+
+      if (action === "food-yes") {
+        state.notificationCards.food = false;
+        renderNotificationCards();
+        return;
+      }
+
+      // Water tracking
+      if (action === "water-done") {
+        logWater();
+        state.notificationCards.water = false;
+        renderNotificationCards();
+        return;
+      }
+
+      if (action === "water-remind") {
+        state.notificationCards.water = false;
+        renderNotificationCards();
+        setTimeout(function () {
+          state.notificationCards.water = true;
+          renderNotificationCards();
+        }, 5000);
+      }
+    }
+
+    function pushAlert(alertConfig) {
+      const exists = state.systemAlerts.some(function (item) {
+        return item.id === alertConfig.id;
+      });
+
+      if (!exists) {
+        state.systemAlerts.unshift(alertConfig);
+        if (state.isLoggedIn) {
+          playNotificationTone();
+        }
+      }
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toastId = 'toast-' + Date.now();
+      const toast = document.createElement('div');
+      toast.id = toastId;
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<div class="toast-content"><p class="toast-message">' + escapeHtml(message) + '</p></div><button class="toast-close" onclick="document.getElementById(\'' + toastId + '\').remove();">×</button>';
+      
+      container.appendChild(toast);
+      
+      setTimeout(function () {
+        const element = document.getElementById(toastId);
+        if (element) {
+          element.remove();
+        }
+      }, 4000);
+    }
+
+    function renderGlobalAlerts() {
+      if (!state.isLoggedIn || !state.systemAlerts.length) {
+        elements.globalAlerts.innerHTML = "";
+        return;
+      }
+
+      elements.globalAlerts.innerHTML = state.systemAlerts.slice(0, 4).map(function (alertItem) {
+        return (
+          '<div class="alert-bar ' + (alertItem.type === "emergency" ? "emergency" : "") + '" data-alert-id="' + alertItem.id + '">' +
+            '<div>' +
+              '<h4 class="alert-title">' + escapeHtml(alertItem.title) + '</h4>' +
+              '<p class="section-copy">' + escapeHtml(alertItem.text) + '</p>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              (alertItem.actions || []).map(function (action) {
+                return '<button type="button" class="tiny-btn ' + mapStyle(action.style) + '" data-alert-action="' + action.action + '" data-alert-id="' + alertItem.id + '">' + escapeHtml(action.label) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function handleGlobalAlertActions(event) {
+      const button = event.target.closest("[data-alert-action]");
+      if (!button) return;
+
+      const action = button.dataset.alertAction;
+      const alertId = button.dataset.alertId;
+      const currentAlert = state.systemAlerts.find(function (item) {
+        return item.id === alertId;
+      });
+
+      if (action === "book-cab") {
+        autoBook("cab");
+        removeAlert(alertId);
+        return;
+      }
+
+      if (action === "open-calendar") {
+        showSection("calendarPage");
+        removeAlert(alertId);
+        return;
+      }
+
+      if (action === "water-done") {
+        logWater();
+        removeAlert(alertId);
+        return;
+      }
+
+      if (action === "dismiss-repeat") {
+        removeAlert(alertId);
+        if (currentAlert) {
+          setTimeout(function () {
+            if (state.isLoggedIn) {
+              pushAlert(currentAlert);
+              renderGlobalAlerts();
+            }
+          }, 5000);
+        }
+      }
+    }
+
+    function removeAlert(alertId) {
+      state.systemAlerts = state.systemAlerts.filter(function (item) {
+        return item.id !== alertId;
+      });
+      renderGlobalAlerts();
+    }
+
+    function logWater() {
+      normalizeHydrationDay();
+      state.hydration.glasses = Math.min(8, state.hydration.glasses + 1);
+      state.hydration.lastDrinkAt = new Date().toISOString();
+      writeStorage(STORAGE_KEYS.hydration, state.hydration);
+      renderHydration();
+      renderFocus();
+    }
+
+    function renderHydration() {
+      normalizeHydrationDay();
+      const percentage = Math.round((state.hydration.glasses / 8) * 100);
+      elements.hydrationBar.style.width = percentage + "%";
+      elements.hydrationBadge.textContent = percentage + "%";
+      elements.hydrationText.textContent = state.hydration.glasses + " / 8 glasses logged today.";
+    }
+
+    function renderFocus() {
+      const hydrationScore = Math.round((state.hydration.glasses / 8) * 100);
+      const routineScore = state.routine ? 100 : 40;
+      const eventScore = state.events.length ? 88 : 55;
+      const finalScore = Math.round((hydrationScore * 0.35) + (routineScore * 0.35) + (eventScore * 0.30));
+
+      elements.focusBar.style.width = finalScore + "%";
+      elements.focusBadge.textContent = finalScore + "%";
+      elements.focusText.textContent = finalScore >= 75
+        ? "Strong rhythm today. Routine, events, and hydration look healthy."
+        : "More hydration or planning will raise your focus score.";
+    }
+
+
+
+    function renderNextEvent() {
+      const nextEvent = getUpcomingEvents()[0];
+
+      if (!nextEvent) {
+        elements.nextEventBadge.textContent = "No event";
+        elements.nextEventText.textContent = "Add an event to activate reminders and cab suggestions.";
+        return;
+      }
+
+      elements.nextEventBadge.textContent = "Next";
+      elements.nextEventText.textContent = nextEvent.name + " on " + formatDate(nextEvent.date) + " at " + formatTime(nextEvent.time) + ".";
+    }
+
+    function renderSummary() {
+      const nextEvent = getUpcomingEvents()[0];
+
+      if (nextEvent) {
+        elements.summaryTitle.textContent = "Upcoming event detected";
+        elements.summaryText.textContent = "AutoPilot AI is watching " + nextEvent.name + " and will alert you 10 minutes before it starts.";
+        return;
+      }
+
+      if (state.routine) {
+        elements.summaryTitle.textContent = "Routine is active";
+        elements.summaryText.textContent = getDisplayName() + ", your " + state.routine.role.toLowerCase() + " routine is saved and ready for time-based predictions.";
+        return;
+      }
+
+      elements.summaryTitle.textContent = "Assistant ready";
+      elements.summaryText.textContent = "Save your routine and add an event to unlock richer predictions.";
+    }
+
+    function renderTimeline() {
+      const userName = getDisplayName();
+      const message = '<p class="section-copy">Built from your saved routine and shown dynamically with your name.</p>';
+      const timelineEntries = [];
+
+      if (state.routine) {
+        timelineEntries.push(
+          { time: state.routine.wakeTime, label: 'Wake up' },
+          { time: state.routine.breakfastTime, label: 'Breakfast' },
+          { time: state.routine.workTime, label: state.routine.role === 'Student' ? 'Study block' : 'Work block' },
+          { time: state.routine.meetingTime, label: state.routine.role === 'Student' ? 'Test / class' : 'Meeting' },
+          { time: state.routine.activityTime, label: 'Activity' },
+          { time: state.routine.sleepTime, label: 'Sleep' }
+        );
+      }
+
+      if (state.reminders && state.reminders.length) {
+        state.reminders.forEach(function (reminder) {
+          timelineEntries.push({
+            time: reminder.time,
+            label: 'Reminder: ' + reminder.task,
+            note: 'Added by ' + userName
+          });
+        });
+      }
+
+      if (!timelineEntries.length) {
+        elements.timelineList.innerHTML = '<div class="empty-state">No routine saved yet.</div>';
+        return;
+      }
+
+      const sortedTimeline = timelineEntries.sort(function (a, b) {
+        return a.time.localeCompare(b.time);
+      });
+
+      elements.timelineList.innerHTML = message + sortedTimeline.map(function (item) {
+        return (
+          '<div class="timeline-item">' +
+            '<div class="timeline-time">' + formatTime(item.time) + '</div>' +
+            '<div><strong>' + escapeHtml(item.label) + '</strong>' +
+            (item.note ? '<p class="section-copy">' + escapeHtml(item.note) + '</p>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderEvents() {
+      const events = getUpcomingEvents();
+      elements.eventCountBadge.textContent = state.events.length + " saved";
+
+      if (!events.length) {
+        elements.eventList.innerHTML = '<div class="empty-state">No upcoming events saved.</div>';
+        return;
+      }
+
+      elements.eventList.innerHTML = events.map(function (item) {
+        return (
+          '<div class="event-item">' +
+            '<div class="event-date">' + formatDate(item.date) + '</div>' +
+            '<div>' +
+              '<strong>' + escapeHtml(item.name) + '</strong>' +
+              '<p class="section-copy">' + formatTime(item.time) + " • " + minutesToEventText(item) + '</p>' +
+              '<div class="btn-row" style="margin-top: 14px;">' +
+                '<button type="button" class="tiny-btn primary" data-event-action="book" data-event-id="' + item.id + '">Book Cab</button>' +
+                '<button type="button" class="tiny-btn" data-event-action="delete" data-event-id="' + item.id + '">Delete</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function handleEventListActions(event) {
+      const button = event.target.closest("[data-event-action]");
+      if (!button) return;
+
+      const action = button.dataset.eventAction;
+      const eventId = button.dataset.eventId;
+
+      if (action === "book") {
+        autoBook("cab");
+        return;
+      }
+
+      if (action === "delete") {
+        state.events = state.events.filter(function (item) {
+          return item.id !== eventId;
+        });
+        writeStorage(STORAGE_KEYS.events, state.events);
+        renderEvents();
+        renderDashboard();
+      }
+    }
+
+    async function handleEmergency() {
+      pushAlert({
+        id: "emergency-" + Date.now(),
+        title: "🚨 Emergency mode activated",
+        text: "Priority emergency cab flow triggered.",
+        type: "emergency",
+        actions: []
+      });
+      renderGlobalAlerts();
+      document.getElementById('emergencyOverlay').classList.remove('hidden');
+      playAmbulance();
+      speak('Emergency mode is active. Help is on the way.');
+      setTimeout(function () {
+        document.getElementById('emergencyOverlay').classList.add('hidden');
+      }, 6000);
+      await postToBackend("/emergency", {
+        user: getDisplayName(),
+        time: new Date().toISOString()
+      });
+      showSection("emergencyPage");
+    }
+
+    async function postToBackend(path, payload) {
+      try {
+        const response = await fetch(BASE_URL + path, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error("Backend responded with status " + response.status);
+        }
+
+        elements.backendStatusText.textContent = "Backend connected successfully.";
+        return await response.json().catch(function () {
+          return { success: true };
+        });
+      } catch (error) {
+        elements.backendStatusText.textContent = "Fallback active. Backend unavailable: " + error.message;
+        return { success: false, fallback: true };
+      }
+    }
+
+    function resetNotificationCards() {
+      state.notificationCards = {
+        cab: true,
+        food: true,
+        water: true
+      };
+      renderNotificationCards();
+    }
+
+    function hydrateRoutineForm() {
+      if (!state.routine) return;
+
+      document.getElementById("routineName").value = state.routine.name || "";
+      document.getElementById("routineRole").value = state.routine.role || "Student";
+      document.getElementById("wakeTime").value = state.routine.wakeTime || "";
+      document.getElementById("breakfastTime").value = state.routine.breakfastTime || "";
+      document.getElementById("workTime").value = state.routine.workTime || "";
+      document.getElementById("meetingTime").value = state.routine.meetingTime || "";
+      document.getElementById("activityTime").value = state.routine.activityTime || "";
+      document.getElementById("sleepTime").value = state.routine.sleepTime || "";
+    }
+
+    function getDisplayName() {
+      if (state.routine && state.routine.name) return state.routine.name;
+      if (state.user && state.user.email) return state.user.email.split("@")[0];
+      return "there";
+    }
+
+    function getUpcomingEvents() {
+      const now = new Date();
+      return state.events
+        .filter(function (item) {
+          return buildDate(item.date, item.time) >= new Date(now.getTime() - 60000);
+        })
+        .sort(function (a, b) {
+          return buildDate(a.date, a.time) - buildDate(b.date, b.time);
+        });
+    }
+
+    function buildDate(date, time) {
+      return new Date(date + "T" + time + ":00");
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString + "T00:00:00").toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function formatTime(timeString) {
+      const parts = timeString.split(":").map(Number);
+      const date = new Date();
+      date.setHours(parts[0], parts[1], 0, 0);
+      return date.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const timeOptions = {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Kolkata",
+        timeZoneName: "short"
+      };
+      const dateOptions = {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "Asia/Kolkata"
+      };
+      elements.clockText.textContent = now.toLocaleTimeString([], timeOptions);
+      elements.dashboardClockText.textContent = now.toLocaleTimeString([], timeOptions);
+      elements.bookingClockText.textContent = now.toLocaleTimeString([], timeOptions);
+      elements.dateText.textContent = now.toLocaleDateString([], dateOptions);
+      elements.dashboardDateText.textContent = now.toLocaleDateString([], dateOptions);
+      elements.bookingDateText.textContent = now.toLocaleDateString([], dateOptions);
+    }
+
+    function playNotificationTone() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 520;
+        gain.gain.value = 0.14;
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.18);
+        oscillator.onended = function () {
+          context.close();
+        };
+      } catch (error) {
+        console.warn("Notification tone unavailable:", error);
+      }
+    }
+
+    function minutesSince(isoTime) {
+      return Math.round((Date.now() - new Date(isoTime).getTime()) / 60000);
+    }
+
+    function minutesToEventText(item) {
+      const diff = Math.round((buildDate(item.date, item.time) - new Date()) / 60000);
+      if (diff <= 0) return "starting now";
+      return diff + " minutes away";
+    }
+
+    function toMinutes(timeString) {
+      const parts = timeString.split(":").map(Number);
+      return (parts[0] * 60) + parts[1];
+    }
+
+    function getCurrentMinutes() {
+      const now = new Date();
+      return (now.getHours() * 60) + now.getMinutes();
+    }
+
+    function getDefaultHydration() {
+      return {
+        day: getTodayKey(),
+        glasses: 0,
+        lastDrinkAt: new Date(Date.now() - (2.1 * 60 * 60 * 1000)).toISOString()
+      };
+    }
+
+    function normalizeHydrationDay() {
+      if (state.hydration.day !== getTodayKey()) {
+        state.hydration = getDefaultHydration();
+        writeStorage(STORAGE_KEYS.hydration, state.hydration);
+      }
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return year + "-" + month + "-" + day;
+    }
+
+    function markReminder(reminderKey) {
+      state.reminderHistory[reminderKey] = new Date().toISOString();
+      writeStorage(STORAGE_KEYS.reminderHistory, state.reminderHistory);
+    }
+
+    function wait(ms) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+      });
+    }
+
+    function readStorage(key, fallback) {
+      const rawValue = localStorage.getItem(key);
+      if (!rawValue) return fallback;
+
+      try {
+        return JSON.parse(rawValue);
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function setStatus(element, message) {
+      element.textContent = message;
+    }
+
+    function mapStyle(style) {
+      if (style === "primary") return "primary";
+      if (style === "success") return "success";
+      return "";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Reminder system functions
+    function playSound(type = 'normal') {
+      try {
+        const soundMap = {
+          normal: 'notification.mp3',
+          important: 'alarm.mp3',
+          emergency: 'ambulance.mp3'
+        };
+        const audioSrc = soundMap[type] || soundMap.normal;
+        const audio = new Audio(audioSrc);
+        audio.volume = type === 'emergency' ? 0.9 : 0.65;
+        audio.play().catch(error => {
+          console.warn('Audio playback failed:', error);
+          // Fallback tone if audio file is unavailable.
+          const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          oscillator.frequency.value = type === 'emergency' ? 1200 : 800;
+          oscillator.type = type === 'emergency' ? 'square' : 'sine';
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.5);
+        });
+      } catch (error) {
+        console.warn('Audio playback failed:', error);
+      }
+    }
+
+    function playAmbulance() {
+      try {
+        const audio = new Audio('ambulance.mp3');
+        audio.volume = 0.9;
+        audio.play().catch(error => {
+          console.warn('Ambulance audio playback failed:', error);
+        });
+      } catch (error) {
+        console.warn('Ambulance audio initialization failed:', error);
+      }
+    }
+
+    // Booking functions for direct provider access
+    function bookCab() {
+      window.open('https://m.uber.com/looking', '_blank');
+      showToast('Opening Uber...', 'info');
+    }
+
+    function bookOla() {
+      window.open('https://book.olacabs.com/', '_blank');
+      showToast('Opening Ola Cabs...', 'info');
+    }
+
+    function bookRapido() {
+      window.open('https://www.rapido.bike/', '_blank');
+      showToast('Opening Rapido...', 'info');
+    }
+
+    function orderFood() {
+      window.open('https://www.swiggy.com/', '_blank');
+      showToast('Opening Swiggy...', 'info');
+    }
+
+    function orderZomato() {
+      window.open('https://www.zomato.com/', '_blank');
+      showToast('Opening Zomato...', 'info');
+    }
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1.1;
+        const voices = speechSynthesis.getVoices().filter(voice => voice.lang.startsWith('en'));
+        if (voices.length) {
+          utterance.voice = voices[0];
+        }
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    function addReminder() {
+      const task = elements.reminderTask.value.trim();
+      const time = elements.reminderTime.value;
+      if (!task || !time) {
+        showToast('Please enter both task and time.', 'warning');
+        return;
+      }
+      const reminder = { 
+        id: Date.now().toString(), 
+        task, 
+        time,
+        createdAt: new Date().toISOString()
+      };
+      state.reminders.push(reminder);
+      writeStorage(STORAGE_KEYS.reminders, state.reminders);
+      renderReminders();
+      renderTimeline();
+      elements.reminderTask.value = '';
+      elements.reminderTime.value = '';
+      showToast('Reminder added successfully!', 'success');
+    }
+
+    function renderReminders() {
+      if (!state.reminders.length) {
+        elements.reminderList.innerHTML = '<div class="empty-state">No reminders set.</div>';
+        return;
+      }
+      elements.reminderList.innerHTML = state.reminders.map(reminder => `
+        <div class="reminder-item">
+          <div>
+            <strong>${escapeHtml(reminder.task)}</strong>
+            <p class="section-copy">At ${formatTime(reminder.time)}</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="tiny-btn" onclick="editReminder('${reminder.id}')">Edit</button>
+            <button type="button" class="tiny-btn danger" onclick="deleteReminder('${reminder.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(r => r.id !== id);
+      writeStorage(STORAGE_KEYS.reminders, state.reminders);
+      renderReminders();
+      renderTimeline();
+      showToast('Reminder deleted.', 'info');
+    }
+
+    function editReminder(id) {
+      const reminder = state.reminders.find(r => r.id === id);
+      if (!reminder) return;
+      
+      elements.reminderTask.value = reminder.task;
+      elements.reminderTime.value = reminder.time;
+      
+      // Remove the old reminder
+      state.reminders = state.reminders.filter(r => r.id !== id);
+      writeStorage(STORAGE_KEYS.reminders, state.reminders);
+      renderReminders();
+      renderTimeline();
+      
+      showToast('Editing reminder. Update and add as new.', 'info');
+    }
+
+    function startReminderCheck() {
+      setInterval(checkReminders, 60000); // Check every 60 seconds
+    }
+
+    function checkReminders() {
+      const now = new Date();
+      const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      state.reminders.forEach(reminder => {
+        if (reminder.time === currentTime) {
+          triggerReminder(reminder);
+        }
+      });
+    }
+
+    function triggerReminder(reminder) {
+      // Show modal
+      elements.reminderMessage.textContent = `Time for: ${reminder.task}`;
+      elements.reminderModal.classList.remove('hidden');
+      // Play sound
+      playSound();
+      // Speak
+      speak(`Reminder: Time for ${reminder.task}`);
+      // Flash UI
+      document.body.classList.add('flash');
+      setTimeout(() => document.body.classList.remove('flash'), 1000);
+    }
+
+    function dismissReminder() {
+      elements.reminderModal.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
